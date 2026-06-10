@@ -260,7 +260,7 @@ CREATE TABLE payment (
     total_amount DECIMAL(10,2) NOT NULL COMMENT '应付金额',
     paid_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00 COMMENT '实付金额',
     payment_method TINYINT COMMENT '支付方式：1-现金，2-微信，3-支付宝，4-银行卡',
-    status TINYINT NOT NULL DEFAULT 0 COMMENT '状态：0-待支付，1-已支付，2-部分支付，3-已退款',
+    status TINYINT NOT NULL DEFAULT 0 COMMENT '状态：0-待支付，1-已支付，2-部分支付，3-已退款，4-欠费',
     operator_id BIGINT COMMENT '收费员ID',
     pay_time DATETIME COMMENT '支付时间',
     remark VARCHAR(255) COMMENT '备注',

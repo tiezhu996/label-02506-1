@@ -165,7 +165,11 @@ public class DoctorController {
     public String paymentManagement(@AuthenticationPrincipal CustomUserDetails userDetails,
                                     @RequestParam(required = false) Long registrationId, 
                                     Model model) {
-        model.addAttribute("allPayments", paymentService.findByDoctor(userDetails.getId()));
+        Long doctorId = userDetails.getId();
+        // 待支付视图：仅 status IN (0, 2)，欠费(4)必须独立
+        model.addAttribute("pendingPayments", paymentService.findPendingByDoctor(doctorId));
+        // 欠费视图：仅 status = 4
+        model.addAttribute("arrearsPayments", paymentService.findArrearsByDoctor(doctorId));
         model.addAttribute("registrationId", registrationId);
         if (registrationId != null) {
             Registration registration = registrationService.findById(registrationId);
