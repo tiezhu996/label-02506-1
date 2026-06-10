@@ -165,7 +165,8 @@ public class DoctorController {
     public String paymentManagement(@AuthenticationPrincipal CustomUserDetails userDetails,
                                     @RequestParam(required = false) Long registrationId, 
                                     Model model) {
-        model.addAttribute("allPayments", paymentService.findByDoctor(userDetails.getId()));
+        model.addAttribute("pendingPayments", paymentService.findPendingByDoctor(userDetails.getId()));
+        model.addAttribute("arrearsPayments", paymentService.findArrearsByDoctor(userDetails.getId()));
         model.addAttribute("registrationId", registrationId);
         if (registrationId != null) {
             Registration registration = registrationService.findById(registrationId);
