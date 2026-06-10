@@ -165,7 +165,17 @@ public class DoctorController {
     public String paymentManagement(@AuthenticationPrincipal CustomUserDetails userDetails,
                                     @RequestParam(required = false) Long registrationId, 
                                     Model model) {
-        model.addAttribute("allPayments", paymentService.findByDoctor(userDetails.getId()));
+        List<Payment> allPayments = paymentService.findByDoctor(userDetails.getId());
+        List<Payment> pendingPayments = allPayments.stream()
+                .filter(p -> p.getStatus() == 0 || p.getStatus() == 2)
+                .toList();
+        List<Payment> arrearsPayments = allPayments.stream()
+                .filter(p -> p.getStatus() == 4)
+                .toList();
+        
+        model.addAttribute("allPayments", allPayments);
+        model.addAttribute("pendingPayments", pendingPayments);
+        model.addAttribute("arrearsPayments", arrearsPayments);
         model.addAttribute("registrationId", registrationId);
         if (registrationId != null) {
             Registration registration = registrationService.findById(registrationId);
