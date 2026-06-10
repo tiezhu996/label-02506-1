@@ -46,7 +46,7 @@
                             <span class="badge" th:classappend="'badge-status-' + ${payment.status}" th:text="${payment.statusText}"></span>
                         </td>
                         <td>
-                            <button th:if="${payment.status == 0 || payment.status == 2}" type="button"
+                            <button th:if="${payment.status == 0 || payment.status == 2 || payment.status == 4}" type="button"
                                     class="btn btn-sm btn-primary"
                                     data-bs-toggle="modal" data-bs-target="#payModal"
                                     th:attr="data-payment-id=${payment.id},data-payment-no=${payment.paymentNo}">
