@@ -52,7 +52,7 @@ public class PaymentService {
     }
 
     public List<Payment> findArrearsForDoctor() {
-        return paymentRepository.findByStatusOrderByCreateTimeDesc(2);
+        return paymentRepository.findByStatusOrderByCreateTimeDesc(4);
     }
     
     @Transactional
@@ -158,6 +158,10 @@ public class PaymentService {
         if (payment.getStatus() == 1) {
             throw new IllegalStateException("该缴费单已支付完成，无需登记欠费");
         }
+        if (payment.getStatus() == 4) {
+            throw new IllegalStateException("该缴费单已登记欠费，无需重复登记");
+        }
+        payment.setStatus(4);
         String oldRemark = payment.getRemark() == null ? "" : payment.getRemark();
         String append = "欠费登记：" + arrearsRemark;
         payment.setRemark(oldRemark.isBlank() ? append : oldRemark + "；" + append);
