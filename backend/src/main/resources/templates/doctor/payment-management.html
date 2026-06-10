@@ -38,54 +38,172 @@
 
     <div class="card mt-3">
         <div class="card-header bg-white">
-            <h6 class="mb-0">费用总览（已缴费 / 欠费 / 待缴费）</h6>
+            <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${activeTab == 'pending'} ? 'active'" 
+                       th:href="@{/doctor/payments(tab='pending')}">
+                        <i class="bi bi-hourglass-split me-1"></i>待支付
+                        <span class="badge bg-warning text-dark ms-1" th:text="${#lists.size(pendingPayments)}">0</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${activeTab == 'arrears'} ? 'active'" 
+                       th:href="@{/doctor/payments(tab='arrears')}">
+                        <i class="bi bi-exclamation-triangle me-1"></i>欠费记录
+                        <span class="badge bg-danger ms-1" th:text="${#lists.size(arrearsPayments)}">0</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${activeTab == 'all'} ? 'active'" 
+                       th:href="@{/doctor/payments(tab='all')}">
+                        <i class="bi bi-list-ul me-1"></i>全部记录
+                    </a>
+                </li>
+            </ul>
         </div>
         <div class="card-body p-0">
-            <table class="table table-hover mb-0">
-                <thead>
-                <tr>
-                    <th>缴费单号</th>
-                    <th>病人</th>
-                    <th>类型</th>
-                    <th>应收</th>
-                    <th>实收</th>
-                    <th>剩余</th>
-                    <th>状态</th>
-                    <th>更新时间</th>
-                    <th>备注</th>
-                    <th style="width: 220px;">操作</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="payment : ${allPayments}">
-                    <td th:text="${payment.paymentNo}"></td>
-                    <td th:text="${payment.patient.realName}"></td>
-                    <td th:text="${payment.feeTypeText}"></td>
-                    <td>¥<span th:text="${payment.totalAmount}"></span></td>
-                    <td>¥<span th:text="${payment.paidAmount}"></span></td>
-                    <td>¥<span th:text="${payment.totalAmount - payment.paidAmount}"></span></td>
-                    <td><span class="badge" th:classappend="'badge-status-' + ${payment.status}" th:text="${payment.statusText}"></span></td>
-                    <td th:text="${#temporals.format(payment.updateTime, 'yyyy-MM-dd HH:mm:ss')}"></td>
-                    <td th:text="${payment.remark ?: '-'}"></td>
-                    <td>
-                        <button th:if="${payment.status == 0 || payment.status == 2}" type="button" class="btn btn-sm btn-success"
-                                data-bs-toggle="modal" data-bs-target="#payModal"
-                                th:attr="data-payment-id=${payment.id},data-payment-no=${payment.paymentNo}">
-                            录入缴费
-                        </button>
-                        <button th:if="${payment.status == 0 || payment.status == 2}" type="button" class="btn btn-sm btn-outline-warning"
-                                data-bs-toggle="modal" data-bs-target="#arrearsModal"
-                                th:attr="data-payment-id=${payment.id},data-payment-no=${payment.paymentNo}">
-                            登记欠费
-                        </button>
-                        <span th:if="${payment.status == 1}" class="text-success">已完成</span>
-                    </td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(allPayments)}">
-                    <td colspan="10" class="text-center text-muted py-4">暂无费用记录</td>
-                </tr>
-                </tbody>
-            </table>
+            <div th:if="${activeTab == 'pending'}">
+                <table class="table table-hover mb-0">
+                    <thead>
+                    <tr>
+                        <th>缴费单号</th>
+                        <th>病人</th>
+                        <th>类型</th>
+                        <th>应收</th>
+                        <th>实收</th>
+                        <th>剩余</th>
+                        <th>状态</th>
+                        <th>更新时间</th>
+                        <th>备注</th>
+                        <th style="width: 220px;">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="payment : ${pendingPayments}">
+                        <td th:text="${payment.paymentNo}"></td>
+                        <td th:text="${payment.patient.realName}"></td>
+                        <td th:text="${payment.feeTypeText}"></td>
+                        <td>¥<span th:text="${payment.totalAmount}"></span></td>
+                        <td>¥<span th:text="${payment.paidAmount}"></span></td>
+                        <td>¥<span th:text="${payment.totalAmount - payment.paidAmount}"></span></td>
+                        <td><span class="badge" th:classappend="'badge-status-' + ${payment.status}" th:text="${payment.statusText}"></span></td>
+                        <td th:text="${#temporals.format(payment.updateTime, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                        <td th:text="${payment.remark ?: '-'}"></td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-success"
+                                    data-bs-toggle="modal" data-bs-target="#payModal"
+                                    th:attr="data-payment-id=${payment.id},data-payment-no=${payment.paymentNo}">
+                                录入缴费
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-warning"
+                                    data-bs-toggle="modal" data-bs-target="#arrearsModal"
+                                    th:attr="data-payment-id=${payment.id},data-payment-no=${payment.paymentNo}">
+                                登记欠费
+                            </button>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pendingPayments)}">
+                        <td colspan="10" class="text-center text-muted py-4">暂无待支付费用</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${activeTab == 'arrears'}">
+                <table class="table table-hover mb-0">
+                    <thead>
+                    <tr>
+                        <th>缴费单号</th>
+                        <th>病人</th>
+                        <th>类型</th>
+                        <th>应收</th>
+                        <th>实收</th>
+                        <th>欠费金额</th>
+                        <th>状态</th>
+                        <th>更新时间</th>
+                        <th>备注</th>
+                        <th style="width: 160px;">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="payment : ${arrearsPayments}">
+                        <td th:text="${payment.paymentNo}"></td>
+                        <td th:text="${payment.patient.realName}"></td>
+                        <td th:text="${payment.feeTypeText}"></td>
+                        <td>¥<span th:text="${payment.totalAmount}"></span></td>
+                        <td>¥<span th:text="${payment.paidAmount}"></span></td>
+                        <td class="text-danger fw-bold">¥<span th:text="${payment.totalAmount - payment.paidAmount}"></span></td>
+                        <td><span class="badge bg-danger" th:text="${payment.statusText}"></span></td>
+                        <td th:text="${#temporals.format(payment.updateTime, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                        <td th:text="${payment.remark ?: '-'}"></td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-success"
+                                    data-bs-toggle="modal" data-bs-target="#payModal"
+                                    th:attr="data-payment-id=${payment.id},data-payment-no=${payment.paymentNo}">
+                                补缴欠费
+                            </button>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(arrearsPayments)}">
+                        <td colspan="10" class="text-center text-muted py-4">暂无欠费记录</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${activeTab == 'all'}">
+                <table class="table table-hover mb-0">
+                    <thead>
+                    <tr>
+                        <th>缴费单号</th>
+                        <th>病人</th>
+                        <th>类型</th>
+                        <th>应收</th>
+                        <th>实收</th>
+                        <th>剩余</th>
+                        <th>状态</th>
+                        <th>更新时间</th>
+                        <th>备注</th>
+                        <th style="width: 220px;">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="payment : ${allPayments}">
+                        <td th:text="${payment.paymentNo}"></td>
+                        <td th:text="${payment.patient.realName}"></td>
+                        <td th:text="${payment.feeTypeText}"></td>
+                        <td>¥<span th:text="${payment.totalAmount}"></span></td>
+                        <td>¥<span th:text="${payment.paidAmount}"></span></td>
+                        <td>¥<span th:text="${payment.totalAmount - payment.paidAmount}"></span></td>
+                        <td><span class="badge" th:classappend="'badge-status-' + ${payment.status}" th:text="${payment.statusText}"></span></td>
+                        <td th:text="${#temporals.format(payment.updateTime, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                        <td th:text="${payment.remark ?: '-'}"></td>
+                        <td>
+                            <button th:if="${payment.status == 0 || payment.status == 2}" type="button" class="btn btn-sm btn-success"
+                                    data-bs-toggle="modal" data-bs-target="#payModal"
+                                    th:attr="data-payment-id=${payment.id},data-payment-no=${payment.paymentNo}">
+                                录入缴费
+                            </button>
+                            <button th:if="${payment.status == 0 || payment.status == 2}" type="button" class="btn btn-sm btn-outline-warning"
+                                    data-bs-toggle="modal" data-bs-target="#arrearsModal"
+                                    th:attr="data-payment-id=${payment.id},data-payment-no=${payment.paymentNo}">
+                                登记欠费
+                            </button>
+                            <button th:if="${payment.status == 4}" type="button" class="btn btn-sm btn-success"
+                                    data-bs-toggle="modal" data-bs-target="#payModal"
+                                    th:attr="data-payment-id=${payment.id},data-payment-no=${payment.paymentNo}">
+                                补缴欠费
+                            </button>
+                            <span th:if="${payment.status == 1}" class="text-success">已完成</span>
+                            <span th:if="${payment.status == 3}" class="text-muted">已退款</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(allPayments)}">
+                        <td colspan="10" class="text-center text-muted py-4">暂无费用记录</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
@@ -136,6 +254,9 @@
                 <div class="modal-body">
                     <div class="alert alert-warning py-2">
                         当前缴费单：<span id="arrearsPaymentNo"></span>
+                    </div>
+                    <div class="alert alert-warning py-2 small">
+                        <i class="bi bi-exclamation-triangle me-1"></i>登记后该费用将从「待支付」队列移至「欠费记录」视图。
                     </div>
                     <div class="mb-3">
                         <label class="form-label">欠费说明</label>

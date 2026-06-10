@@ -22,7 +22,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     @Query("SELECT SUM(p.paidAmount) FROM Payment p WHERE p.status = 1 AND p.feeType = ?1 AND p.payTime BETWEEN ?2 AND ?3")
     BigDecimal sumByFeeTypeAndDateRange(Integer feeType, LocalDateTime start, LocalDateTime end);
     
-    @Query("SELECT p FROM Payment p WHERE p.patient.id = ?1 AND p.status IN (0, 2)")
+    @Query("SELECT p FROM Payment p WHERE p.patient.id = ?1 AND p.status IN (0, 2, 4)")
     List<Payment> findUnpaidByPatient(Long patientId);
 
     List<Payment> findByRegistrationIdOrderByCreateTimeDesc(Long registrationId);
@@ -35,4 +35,10 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     
     @Query("SELECT p FROM Payment p WHERE p.registration.doctor.id = ?1 ORDER BY p.createTime DESC")
     List<Payment> findByDoctorIdOrderByCreateTimeDesc(Long doctorId);
+
+    @Query("SELECT p FROM Payment p WHERE p.registration.doctor.id = ?1 AND p.status IN ?2 ORDER BY p.createTime DESC")
+    List<Payment> findByDoctorIdAndStatusInOrderByCreateTimeDesc(Long doctorId, List<Integer> statuses);
+
+    @Query("SELECT p FROM Payment p WHERE p.registration.doctor.id = ?1 AND p.status = ?2 ORDER BY p.createTime DESC")
+    List<Payment> findByDoctorIdAndStatusOrderByCreateTimeDesc(Long doctorId, Integer status);
 }

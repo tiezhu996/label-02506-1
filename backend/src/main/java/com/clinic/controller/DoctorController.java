@@ -163,13 +163,18 @@ public class DoctorController {
     // 费用管理
     @GetMapping("/payments")
     public String paymentManagement(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                    @RequestParam(required = false) Long registrationId, 
+                                    @RequestParam(required = false) Long registrationId,
+                                    @RequestParam(required = false, defaultValue = "pending") String tab,
                                     Model model) {
-        model.addAttribute("allPayments", paymentService.findByDoctor(userDetails.getId()));
+        Long doctorId = userDetails.getId();
+        model.addAttribute("allPayments", paymentService.findByDoctor(doctorId));
+        model.addAttribute("pendingPayments", paymentService.findPendingForDoctor(doctorId));
+        model.addAttribute("arrearsPayments", paymentService.findArrearsForDoctor(doctorId));
+        model.addAttribute("activeTab", tab);
         model.addAttribute("registrationId", registrationId);
         if (registrationId != null) {
             Registration registration = registrationService.findById(registrationId);
-            if (registration != null && registration.getDoctor().getId().equals(userDetails.getId())) {
+            if (registration != null && registration.getDoctor().getId().equals(doctorId)) {
                 model.addAttribute("selectedRegistration", registration);
                 model.addAttribute("registrationPayments", paymentService.findByRegistration(registrationId));
             }
@@ -278,7 +283,8 @@ public class DoctorController {
         User operator = userService.findById(userDetails.getId());
         try {
             paymentService.registerArrears(id, arrearsRemark, operator);
-            redirectAttributes.addFlashAttribute("message", "欠费登记成功");
+            redirectAttributes.addFlashAttribute("message", "欠费登记成功，该笔费用已移至欠费记录");
+            return "redirect:/doctor/payments?tab=arrears";
         } catch (IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         } catch (Exception ex) {

@@ -40,7 +40,7 @@ public class Payment {
     @Column(name = "payment_method")
     private Integer paymentMethod; // 1-现金，2-微信，3-支付宝，4-银行卡
     
-    private Integer status = 0; // 0-待支付，1-已支付，2-部分支付，3-已退款
+    private Integer status = 0; // 0-待支付，1-已支付，2-部分支付，3-已退款，4-欠费
     
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "operator_id")
@@ -75,6 +75,7 @@ public class Payment {
             case 1 -> "已支付";
             case 2 -> "部分支付";
             case 3 -> "已退款";
+            case 4 -> "欠费";
             default -> "未知";
         };
     }

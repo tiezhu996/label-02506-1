@@ -39,8 +39,8 @@ public class PaymentService {
         return paymentRepository.findByRegistrationIdOrderByCreateTimeDesc(registrationId);
     }
 
-    public List<Payment> findPendingForDoctor() {
-        return paymentRepository.findByStatusInOrderByCreateTimeDesc(Arrays.asList(0, 2));
+    public List<Payment> findPendingForDoctor(Long doctorId) {
+        return paymentRepository.findByDoctorIdAndStatusInOrderByCreateTimeDesc(doctorId, Arrays.asList(0, 2));
     }
 
     public List<Payment> findAllForDoctor() {
@@ -51,8 +51,8 @@ public class PaymentService {
         return paymentRepository.findByDoctorIdOrderByCreateTimeDesc(doctorId);
     }
 
-    public List<Payment> findArrearsForDoctor() {
-        return paymentRepository.findByStatusOrderByCreateTimeDesc(2);
+    public List<Payment> findArrearsForDoctor(Long doctorId) {
+        return paymentRepository.findByDoctorIdAndStatusOrderByCreateTimeDesc(doctorId, 4);
     }
     
     @Transactional
@@ -129,6 +129,9 @@ public class PaymentService {
         if (payment.getStatus() == 1) {
             throw new IllegalStateException("该缴费单已支付完成，无需重复支付");
         }
+        if (payment.getStatus() == 3) {
+            throw new IllegalStateException("该缴费单已退款，无法支付");
+        }
         
         BigDecimal currentPaid = payment.getPaidAmount() != null ? payment.getPaidAmount() : BigDecimal.ZERO;
         BigDecimal totalAmount = payment.getTotalAmount() != null ? payment.getTotalAmount() : BigDecimal.ZERO;
@@ -146,6 +149,8 @@ public class PaymentService {
         
         if (nextPaid.compareTo(totalAmount) >= 0) {
             payment.setStatus(1);
+        } else if (payment.getStatus() == 4) {
+            payment.setStatus(4);
         } else {
             payment.setStatus(2);
         }
@@ -158,10 +163,14 @@ public class PaymentService {
         if (payment.getStatus() == 1) {
             throw new IllegalStateException("该缴费单已支付完成，无需登记欠费");
         }
+        if (payment.getStatus() == 4) {
+            throw new IllegalStateException("该缴费单已登记欠费，无需重复登记");
+        }
         String oldRemark = payment.getRemark() == null ? "" : payment.getRemark();
         String append = "欠费登记：" + arrearsRemark;
         payment.setRemark(oldRemark.isBlank() ? append : oldRemark + "；" + append);
         payment.setOperator(operator);
+        payment.setStatus(4);
         paymentRepository.save(payment);
     }
     
