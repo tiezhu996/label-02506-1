@@ -51,8 +51,23 @@ public class PaymentService {
         return paymentRepository.findByDoctorIdOrderByCreateTimeDesc(doctorId);
     }
 
+    /**
+     * 医生侧「待支付」队列：仅包含状态为 0(待支付) 与 2(部分支付) 的费用，
+     * 已登记欠费的（status=4）必须独立到欠费视图，不能再回到该队列。
+     */
+    public List<Payment> findPendingByDoctor(Long doctorId) {
+        return paymentRepository.findByDoctorIdAndStatusInOrderByCreateTimeDesc(doctorId, Arrays.asList(0, 2));
+    }
+
+    /**
+     * 医生侧「欠费视图」：仅包含状态为 4(欠费) 的费用。
+     */
+    public List<Payment> findArrearsByDoctor(Long doctorId) {
+        return paymentRepository.findByDoctorIdAndStatusOrderByCreateTimeDesc(doctorId, 4);
+    }
+
     public List<Payment> findArrearsForDoctor() {
-        return paymentRepository.findByStatusOrderByCreateTimeDesc(2);
+        return paymentRepository.findByStatusOrderByCreateTimeDesc(4);
     }
     
     @Transactional
@@ -158,10 +173,14 @@ public class PaymentService {
         if (payment.getStatus() == 1) {
             throw new IllegalStateException("该缴费单已支付完成，无需登记欠费");
         }
+        if (payment.getStatus() == 4) {
+            throw new IllegalStateException("该缴费单已登记欠费，无需重复登记");
+        }
         String oldRemark = payment.getRemark() == null ? "" : payment.getRemark();
         String append = "欠费登记：" + arrearsRemark;
         payment.setRemark(oldRemark.isBlank() ? append : oldRemark + "；" + append);
         payment.setOperator(operator);
+        payment.setStatus(4);
         paymentRepository.save(payment);
     }
     

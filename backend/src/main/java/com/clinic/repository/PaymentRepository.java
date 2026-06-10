@@ -35,4 +35,10 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     
     @Query("SELECT p FROM Payment p WHERE p.registration.doctor.id = ?1 ORDER BY p.createTime DESC")
     List<Payment> findByDoctorIdOrderByCreateTimeDesc(Long doctorId);
+
+    @Query("SELECT p FROM Payment p WHERE p.registration.doctor.id = ?1 AND p.status IN ?2 ORDER BY p.createTime DESC")
+    List<Payment> findByDoctorIdAndStatusInOrderByCreateTimeDesc(Long doctorId, List<Integer> statuses);
+
+    @Query("SELECT p FROM Payment p WHERE p.registration.doctor.id = ?1 AND p.status = ?2 ORDER BY p.createTime DESC")
+    List<Payment> findByDoctorIdAndStatusOrderByCreateTimeDesc(Long doctorId, Integer status);
 }
